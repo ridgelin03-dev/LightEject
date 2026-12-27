@@ -6,11 +6,20 @@ LightEject is a Windows utility for diagnosing busy external drives and requesti
 
 **2.0 RC1** · Windows 10 / 11 x64 · .NET Framework 4.8 · [GPL-3.0-only](LICENSE)
 
+**[下载安装版（MSI）](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/LightEject-2.0.0-rc.1-Setup-x64.msi)**　·　**[下载免安装版（EXE）](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/LightEject-2.0.0-rc.1-Portable-x64.exe)**　·　[发布说明与校验值](https://github.com/ridgelin03-dev/LightEject/releases/tag/v2.0.0-rc.1)
+
+下载其中一个即可。安装版可从开始菜单启动，免安装版请放在电脑内置盘上运行。当前为未做发布者代码签名的候选版，请在运行前核对 [SHA-256 校验值](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/SHA256SUMS.txt)。
+
 ![轻退的设备选择、分区、读写速度和弹出操作界面，使用模拟数据](docs/connected.png)
 
 ## 第一次使用
 
-当前以源码提供。请把项目放在电脑的内置盘，在项目根目录打开 PowerShell 构建。
+下载上方的 MSI 或 EXE 即可使用，无需安装开发工具。
+
+<details>
+<summary>从源码构建（开发者可选）</summary>
+
+请把项目放在电脑的内置盘，在项目根目录打开 PowerShell 构建。
 
 ```powershell
 git clone https://github.com/ridgelin03-dev/LightEject.git
@@ -20,6 +29,8 @@ Set-Location LightEject
 ```
 
 也可以用 GitHub 页面上的 **Code → Download ZIP** 下载源码并解压，从构建步骤开始。更多命令见[构建与验证](docs/BUILD.md)。
+
+</details>
 
 1. 核对设备型号、容量和所有盘符。弹出会一起移除同一块物理盘上的所有分区。
 2. 保存文件，等复制、同步和备份结束。点击 **安全弹出**，应用会检查磁盘活动，再调用 Windows 的正常移除接口。

@@ -1,0 +1,113 @@
+name: Publish LightEject 2.0 RC1
+on:
+  push:
+    branches: ['release/v2.0.0-rc.1']
+    paths: ['.github/workflows/publish-rc1.yml']
+
+permissions: {}
+concurrency: lighteject-rc1
+
+jobs:
+  release:
+    if: github.repository == 'ridgelin03-dev/LightEject'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      SOURCE_COMMIT: '472e54ed68ed394587aa5b4fcfc5cddc7418194b'
+      VERSION_TAG: v2.0.0-rc.1
+      SETUP: LightEject-2.0.0-rc.1-Setup-x64.msi
+      PORTABLE: LightEject-2.0.0-rc.1-Portable-x64.exe
+    steps:
+      - name: Fetch the reviewed public source at the pinned commit
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git init -q source
+          git -C source config core.autocrlf false
+          git -C source fetch --quiet --no-tags --depth=1 https://github.com/ridgelin03-dev/LightEject.git $env:SOURCE_COMMIT
+          if ($LASTEXITCODE) { throw 'Source fetch failed' }
+          git -C source checkout -q --detach FETCH_HEAD
+          if ((git -C source rev-parse HEAD) -ne $env:SOURCE_COMMIT) { throw 'Wrong revision' }
+          if ((git -C source rev-parse 'HEAD^{tree}') -ne '3e80fa0bb8604b5631fcd7dab2f67d8fb61e443a') { throw 'Source tree changed' }
+
+      - name: Build, run simulated tests and create a per-user MSI
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location source
+          & .\build.ps1 Release
+          & .\build.ps1 Check
+          $test = & .\Check.exe
+          $test
+          if ($LASTEXITCODE -ne 0 -or $test[-1] -ne 'passed 64') { throw 'Test failure' }
+          & .\build.ps1 Package
+
+      - name: Verify the MSI payload and prepare checksums
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = (New-Item -ItemType Directory -Path dist).FullName
+          $image = (New-Item -ItemType Directory -Path extracted).FullName
+          $installer = (Resolve-Path -LiteralPath 'source\LightEject.msi').Path
+          $task = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -WindowStyle Hidden -ArgumentList @('/a',('"{0}"' -f $installer),('TARGETDIR="{0}"' -f $image),'/qn','/norestart') -PassThru
+          if (!$task.WaitForExit(60000) -or $task.ExitCode -ne 0) { throw 'MSI extraction failed' }
+          $embedded = @(Get-ChildItem -LiteralPath $image -Recurse -File -Filter LightEject.exe)
+          if ($embedded.Count -ne 1 -or (Get-FileHash -LiteralPath $embedded[0].FullName).Hash -ne (Get-FileHash -LiteralPath 'source\LightEject.exe').Hash) { throw 'MSI contents do not match portable app' }
+          Copy-Item -LiteralPath $installer -Destination (Join-Path $out $env:SETUP)
+          Copy-Item -LiteralPath 'source\LightEject.exe' -Destination (Join-Path $out $env:PORTABLE)
+          Copy-Item -LiteralPath 'source\LICENSE' -Destination (Join-Path $out 'LICENSE.txt')
+          $sums = Get-ChildItem -LiteralPath $out -File | Sort-Object Name | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant() + '  ' + $_.Name }
+          $sums | Set-Content -LiteralPath (Join-Path $out 'SHA256SUMS.txt') -Encoding ascii
+          $sums
+
+      - name: Publish only after all four assets are attached to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: |
+          轻退帮助你查看外接硬盘的读写活动、查找可能的占用程序，并向 Windows 请求安全移除。此版本为 **2.0 RC1 公开候选版**，界面为简体中文。
+
+          ## 下载 Windows x64 版
+
+          | 文件 | 适合的使用方式 |
+          | --- | --- |
+          | [安装版 MSI](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/LightEject-2.0.0-rc.1-Setup-x64.msi) | 日常使用。双击安装，之后在开始菜单搜索「轻退」。 |
+          | [免安装版 EXE](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/LightEject-2.0.0-rc.1-Portable-x64.exe) | 直接运行。请先保存到电脑内置盘，避免工具自身占用移动硬盘。 |
+
+          两者任选其一，使用同一份程序。适用于 Windows 10／11 x64，需 .NET Framework 4.8。曾安装早期测试版的用户请先退出应用并卸载旧版。
+
+          ## 使用提醒
+
+          1. 核对硬盘型号、盘符和容量。操作会移除整块物理硬盘的所有分区。
+          2. 保存工作并等复制、备份或同步完成。设备被占用时，可以查看程序列表，按提示关闭相关文件或等待空闲。
+          3. **只有在显示「已安全弹出，可以拔线」后才断开连接。** 扫描结果可能不完整，读写速度为零也不能作为拔线依据。系统或驱动拒绝移除时请保持连接。
+
+          这是未做发布者代码签名的候选版本。Windows 可能提示未知发布者。请核对文件来源和 [SHA-256 校验值](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/SHA256SUMS.txt)，遵守设备安全策略。模拟测试不代表所有硬件都已验证。
+
+          [本版对应源码](https://github.com/ridgelin03-dev/LightEject/tree/v2.0.0-rc.1) · [GPL-3.0-only](https://github.com/ridgelin03-dev/LightEject/blob/v2.0.0-rc.1/LICENSE) · [反馈问题](https://github.com/ridgelin03-dev/LightEject/issues)
+
+          反馈时请隐去用户名、序列号及个人文件路径。
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $api = 'https://api.github.com/repos/ridgelin03-dev/LightEject'
+          $headers = @{Authorization="Bearer $env:GH_TOKEN"; Accept='application/vnd.github+json'; 'X-GitHub-Api-Version'='2022-11-28'}
+          $tag = $env:VERSION_TAG
+          $refs = git ls-remote --tags https://github.com/ridgelin03-dev/LightEject.git "refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0 -or $refs) { throw 'Cannot confirm tag is unused' }
+          $existing = Invoke-RestMethod -Uri "$api/releases" -Headers $headers
+          if ($existing | Where-Object { $_.tag_name -eq $tag }) { throw 'A release or draft already exists for this version' }
+          $assets = @(Get-ChildItem -LiteralPath dist -File)
+          if ($assets.Count -ne 4) { throw 'Incomplete release' }
+          $inputData = @{tag_name=$tag;target_commitish=$env:SOURCE_COMMIT;name='轻退 LightEject 2.0 RC1 · Windows x64';body=$env:NOTES;draft=$true;prerelease=$true;make_latest='false'} | ConvertTo-Json
+          $draft = Invoke-RestMethod -Method Post -Uri "$api/releases" -Headers $headers -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($inputData))
+          if (!$draft.draft -or !$draft.id -or $draft.tag_name -ne $tag) { throw 'Unexpected draft' }
+          foreach ($file in $assets) {
+            $url = "https://uploads.github.com/repos/ridgelin03-dev/LightEject/releases/$($draft.id)/assets?name=$($file.Name)"
+            $asset = Invoke-RestMethod -Uri $url -Headers $headers -Method Post -InFile $file.FullName -ContentType 'application/octet-stream'
+            $expected = 'sha256:' + (Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant()
+            if ($asset.name -ne $file.Name -or $asset.state -ne 'uploaded' -or $asset.size -ne $file.Length -or ($asset.digest -and $asset.digest -ne $expected)) { throw 'Asset validation failed' }
+          }
+          $published = Invoke-RestMethod -Method Patch -Uri "$api/releases/$($draft.id)" -Headers $headers -ContentType application/json -Body '{"draft":false,"prerelease":true,"make_latest":"false"}'
+          if ($published.draft -or !$published.prerelease -or $published.assets.Count -ne 4) { throw 'Please check the release' }
+          $published.html_url

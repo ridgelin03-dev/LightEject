@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>轻退 · 使用指南</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#173546;font:16px/1.8 "Microsoft YaHei UI","PingFang SC",sans-serif}main{max-width:960px;padding:24px;margin:auto}
+header{padding:35px 44px 43px;background:#102838;color:white;border-radius:19px}header p{color:#c4dbe1;margin:10px 0 0}header div{font-weight:bold;font-size:20px;display:flex;align-items:center;gap:10px}svg{background:#1ad2ac;border-radius:10px;padding:8px;height:38px;width:38px}small{font-weight:400;color:#b6cfda;font-size:13px}h1{font-size:clamp(25px,4vw,36px);margin:25px 0 0;line-height:1.45}section{background:white;border:1px solid #dce7eb;padding:24px 34px;margin:16px 0;border-radius:16px}h2{margin:0 0 10px;font-size:21px}p{margin:8px 0}strong{color:#046c5e}figure{margin:20px 0 8px}img{display:block;width:100%;border-radius:10px;border:1px solid #d6e2e6}figcaption{font-size:13px;color:#657f8b;text-align:center;margin-top:9px}aside{background:#fff4df;border-left:4px solid #d88f25;padding:12px 16px;margin:18px 0 0}dt{color:#17465a;font-weight:bold;margin-top:16px}dd{margin:3px 0;color:#425f6e}summary{cursor:pointer;color:#076d61;font-weight:bold}details{padding:9px 0;border-top:1px solid #e7eff0}footer{text-align:center;font-size:13px;color:#557581}li{margin-bottom:8px}
+@media(max-width:600px){main{padding:10px}section,header{padding:20px}body{font-size:15px}}@media print{figure,aside{break-inside:avoid}header,header p,small{background:white;color:#173546}details>*{display:block}}
+</style></head>
+<body><main>
+<header><div><svg viewBox="0 0 22 22"><path fill="#102838" d="M0 13 11 0 22 13Z M0 17H22V21H0Z"/></svg>轻退 <small>2.0 RC1 · Windows x64</small></div>
+<h1>硬盘拔不出来，先看看谁在用。</h1>
+<p>查看读写和占用，处理相关窗口，再向 Windows 请求安全移除。</p></header>
+<section><h2>第一次使用</h2>
+<p>适用于带 .NET Framework 4.8 的 64 位 Windows 10 或 11。任选一种方式。</p>
+<p><strong>免安装版</strong>　把 EXE 保存在电脑内置盘，双击即可。不要从准备弹出的硬盘上运行。</p>
+<p><strong>安装版</strong>　运行 MSI 文件，完成后在开始菜单搜索“轻退”。可通过 Windows 设置中的“应用”卸载。</p>
+<p>此版本用于试用验证，尚未做发布者代码签名。请只使用来源可靠的文件，遇到组织安全策略限制请联系管理员。</p></section>
+<section><h2>正常弹出</h2>
+<ol><li>接入设备。按型号、盘符和容量选中目标。列表没有更新时，按 F5。</li>
+<li>先保存工作，等文件复制、同步和备份结束。点击<strong>安全弹出</strong>，程序会检查连续 3 秒的读写情况。</li>
+<li>临时占用可能触发一次重试。只有当界面出现<strong>已安全弹出，可以拔线</strong>，才移除连接线。</li></ol>
+<figure><img src="data:image/png;base64,%%CONNECTED%%" alt="轻退主界面，左侧选择设备，右侧查看容量、速度和弹出操作"><figcaption>界面演示 · 同一块硬盘上的所有分区会一起移除。</figcaption></figure>
+<aside>“当前空闲”只代表最近一次采样没有读写，“查找占用”也不会弹出设备。两者都不能作为拔线依据。</aside></section>
+<section><h2>遇到“设备正在使用”</h2>
+<p>点<strong>查找占用</strong>。Windows 明确记录的阻止程序会单独显示。当前连接仅供排查，不需要把所有程序都关掉。</p>
+<figure><img src="data:image/png;base64,%%OCCUPIED%%" alt="占用诊断界面，资源管理器和 Everything 按进程分别显示"><figcaption>界面演示 · 可以滚动查看其他应用，鼠标停在文件名上可查看已找到的路径。</figcaption></figure>
+<dl><dt>文件夹和预览窗格</dt><dd>结束复制后点“移开文件夹”，将相关文件夹切回“此电脑”。此操作只改变浏览位置，不会移动你的文件。仍被占用时请手动关闭相关标签页和预览窗格。</dd>
+<dt>办公软件、播放器和编辑器</dt><dd>用“定位窗口”找到应用。保存所有文档后，可选择“请求关闭”。该操作可能涉及同一窗口里的其他文件。应用可以拒绝关闭，请检查是否有保存提示。</dd>
+<dt>搜索、终端和备份程序</dt><dd>等索引更新完成，关闭预览，把终端工作目录切回内置盘。Everything 自动启动的后台服务异常停止时，可手动授权恢复服务。</dd>
+<dt>任务快结束了</dt><dd>确认可以自动弹出后再点“空闲后弹出”。最长等待约 2 分钟，连续空闲 8 秒后发起请求，临时占用最多尝试 5 次。可以停止等待。任务中途可能暂时空闲，仍需继续的传输不要用这个模式。</dd></dl></section>
+<section><h2>仍然无法弹出</h2>
+<details open><summary>没有列出占用程序</summary><p>部分系统进程、驱动或超时查询不可见。打开“资源监视器”，在 CPU 页的“关联的句柄”搜索盘符，例如 F 盘输入 F:。请勿强行结束系统进程。选择“复制诊断摘要”可获得不含个人文件路径的文字信息。</p></details>
+<details open><summary>驱动、权限或多盘硬盘盒限制</summary><p>程序会保护系统盘、分页文件所在盘和无法单独识别的设备。可使用 Windows 的“安全删除硬件”或硬盘盒厂商的移除功能。多盘共用接口时，先结束整组设备的任务。</p></details>
+<details open><summary>设备持续拒绝移除</summary><p>保持连接，保存所有工作，正常关闭电脑。等待电脑完全关机后再拔线。若设备反复断连或出现读写错误，请优先保护重要数据。</p></details>
+</section><section><h2>本地处理与支持范围</h2><p>适用于常见 USB 移动硬盘、移动 SSD 和 U 盘。部分复合设备、磁盘阵列、加密或厂商专用驱动可能需要单独处理。程序不会强制卸载、结束用户进程或绕过 Windows 的移除检查。</p>
+<p>轻退不上传扫描结果。诊断界面可能显示文件名，发送截图前请检查隐私。复制的摘要只包含系统版本、设备类型、分区和程序数量、移除结果与故障代码等信息。是否分享由你决定。</p></section>
+<footer>轻退　·　2.0 RC1　·　本指南可离线查看</footer>
+</main></body></html>

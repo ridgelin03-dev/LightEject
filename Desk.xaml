@@ -1,0 +1,191 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="轻退  ·  移动硬盘安全弹出" Width="934" Height="668" MinWidth="815" MinHeight="540" FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="13"
+ WindowStartupLocation="CenterScreen" UseLayoutRounding="True" Foreground="#192F40" Background="#F4F7FA" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Height" Value="36"/><Setter Property="Background" Value="White"/>
+   <Setter Property="BorderBrush" Value="#D2DEE6"/><Setter Property="Foreground" Value="#294858"/><Setter Property="Padding" Value="13,4"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Border x:Name="B" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" CornerRadius="8" Background="{TemplateBinding Background}">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#19B69E"/><Setter TargetName="B" Property="Opacity" Value=".86"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#19B69E"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value=".65"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".4"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border x:Name="B" CornerRadius="9" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" Padding="11,14" Margin="0,0,0,6">
+     <ContentPresenter/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#203F50"/></Trigger>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="B" Property="Background" Value="#18494E"/><Setter TargetName="B" Property="BorderBrush" Value="#2B796F"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="side" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="#193546"/><Setter Property="BorderBrush" Value="#284553"/><Setter Property="Foreground" Value="#D6E3EC"/>
+  </Style>
+ </Window.Resources>
+ <Grid Background="#F4F7FA">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="234"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <Border Background="#102838" Padding="16,23,16,18">
+   <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel Orientation="Horizontal" Margin="6,0,0,30">
+     <Border CornerRadius="12" Width="43" Height="43" Background="#1AD2AC">
+      <Path Fill="#102838" Data="M0,13 L11,0 22,13 Z M0,17 L22,17 22,21 0,21 Z" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+     </Border>
+     <TextBlock Text="轻退" FontWeight="Bold" FontSize="24" Foreground="White" VerticalAlignment="Center" Margin="12,0,0,0"/>
+     <Border Background="#214053" CornerRadius="5" VerticalAlignment="Center" Padding="6,2" Margin="10,3,0,0"><TextBlock FontSize="11" Text="2.0 RC1" Foreground="#B4D1DF"/></Border>
+    </StackPanel>
+    <Grid Grid.Row="1" Margin="7,0,7,13">
+     <TextBlock Text="外接设备" Foreground="#AAC3CF" FontSize="13"/>
+     <TextBlock x:Name="Count" Text="0" HorizontalAlignment="Right" Foreground="#B1D7E1" FontWeight="Bold"/>
+    </Grid>
+    <TextBlock Grid.Row="2" x:Name="Empty" Text="正在检测…" Foreground="#92ABB9" Margin="7,8,3,0" TextWrapping="Wrap"/>
+    <ListBox Grid.Row="2" x:Name="Drives" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+     <ListBox.ItemTemplate><DataTemplate>
+      <Grid ToolTip="{Binding Tip}">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="31"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <Path Data="M3,1 L17,1 Q19,1 19,3 L19,23 Q19,25 17,25 L3,25 Q1,25 1,23 L1,3 Q1,1 3,1 Z M1,17 L19,17 M5,21 L8,21" Stroke="#73E4CE" StrokeThickness="1.7" StrokeLineJoin="Round" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+       <StackPanel Grid.Column="1">
+        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding Mark}" FontSize="12" Margin="0,5,0,0" Foreground="#B3D8DB" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+      </Grid>
+     </DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Row="3">
+     <Button x:Name="Copy" Style="{StaticResource side}" Margin="0,0,0,9" Content="复制诊断摘要" ToolTip="不包含盘符、路径、设备序列号或程序名"/>
+     <Button x:Name="Help" Style="{StaticResource side}" Content="帮助与使用说明"/>
+     <StackPanel Orientation="Horizontal" Margin="4,18,0,0">
+      <Path Data="M7,1 L13,3 13,7 Q13,11 7,14 Q1,11 1,7 L1,3 Z M4,7 L6,9 10,5" Stroke="#7CCFBE" StrokeThickness="1.5" StrokeLineJoin="Round" Width="16" Height="16" VerticalAlignment="Center"/>
+      <TextBlock Text="仅在本机处理" FontSize="12" Foreground="#AAC2CD" Margin="7,0,0,0"/>
+     </StackPanel>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <Grid Grid.Column="1" Margin="26,20,26,18">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Grid Margin="0,0,0,16">
+    <TextBlock Text="安全弹出" FontWeight="SemiBold" FontSize="21" VerticalAlignment="Center"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+     <TextBlock x:Name="Stamp" VerticalAlignment="Center" Foreground="#647F90" Margin="0,0,14,0" FontSize="12"/>
+     <Button x:Name="Refresh" ToolTip="重新检测设备 (F5)" Height="33">
+      <StackPanel Orientation="Horizontal">
+       <Path Data="M14,7 A6,6 0 1 0 13,12 M10,7 L14,7 14,3" Stroke="#385463" StrokeThickness="1.6" StrokeLineJoin="Round" Width="17" Height="16" VerticalAlignment="Center"/>
+       <TextBlock Text="刷新" Margin="6,0,0,0"/>
+      </StackPanel>
+     </Button>
+    </StackPanel>
+   </Grid>
+   <Border x:Name="DeviceCard" Grid.Row="1" Background="White" Padding="19,16" CornerRadius="13" BorderThickness="1" BorderBrush="#DDE7EC" Margin="0,0,0,14">
+    <StackPanel>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="66"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Background="#E7F7F2" Width="53" Height="53" CornerRadius="13" HorizontalAlignment="Left">
+       <Viewbox Width="35" Height="35">
+        <Canvas Width="36" Height="36">
+         <Path Data="M5,7 Q5,3 9,3 L27,3 Q31,3 31,7 L31,29 Q31,33 27,33 L9,33 Q5,33 5,29 Z" Fill="#198977"/>
+         <Path Data="M5,23 H31 V29 Q31,33 27,33 H9 Q5,33 5,29Z" Fill="#0B5A55"/>
+         <Path Data="M10,28 L15,28" Stroke="#88FADD" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+         <Path Data="M13,16 L18,10 L23,16 Z" Fill="White"/>
+        </Canvas>
+       </Viewbox>
+      </Border>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+       <TextBlock x:Name="Model" Text="正在识别设备" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+       <TextBlock x:Name="Meta" Foreground="#587587" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" FontSize="12"/>
+      </StackPanel>
+     </Grid>
+     <Grid x:Name="LettersBox" Margin="0,14,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock x:Name="Letters" Foreground="#30566A" FontSize="12" TextTrimming="CharacterEllipsis" MaxHeight="37"/>
+      <TextBlock x:Name="Capacity" Foreground="#587587" Grid.Column="1" Margin="10,0,0,0" FontSize="12"/>
+     </Grid>
+     <ProgressBar x:Name="Storage" Margin="0,8,0,0" Height="5" Background="#E7EFF3" BorderThickness="0" Foreground="#169C89" Maximum="100"/>
+     <Grid x:Name="Live" Margin="0,14,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock x:Name="ReadSpeed" Text="读取     —" Foreground="#3D6073"/>
+      <TextBlock x:Name="WriteSpeed" Grid.Column="1" Text="写入     —" Foreground="#3D6073"/>
+      <TextBlock x:Name="Active" Grid.Column="2" Text="正在采样" Foreground="#346D65"/>
+     </Grid>
+    </StackPanel>
+   </Border>
+   <Grid Grid.Row="2">
+    <Border x:Name="Blank" Visibility="Collapsed" Background="White" CornerRadius="13" BorderThickness="1" BorderBrush="#DDE7EC">
+     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16">
+      <Viewbox Width="172" Height="125" Margin="0,0,0,22">
+       <Canvas Width="170" Height="125">
+        <Ellipse Width="118" Height="118" Canvas.Left="26" Canvas.Top="3" Fill="#EAF8F5"/>
+        <Path Data="M79,87 V96 C79,121 135,118 135,92 V76" Stroke="#289D8A" StrokeThickness="4" StrokeEndLineCap="Round"/>
+        <Path Data="M129,61 H141 V74 H129Z M133,65 V69 M137,65 V69" Fill="#DEECEE" Stroke="#345568" StrokeThickness="1.5"/>
+        <Rectangle Canvas.Left="125" Canvas.Top="73" Width="20" Height="14" RadiusX="4" RadiusY="4" Fill="#294C5D"/>
+        <Rectangle Canvas.Left="45" Canvas.Top="19" Width="65" Height="79" RadiusX="10" RadiusY="10" Fill="#17394A"/>
+        <Rectangle Canvas.Left="45" Canvas.Top="14" Width="65" Height="74" RadiusX="10" RadiusY="10" Fill="#1E5262"/>
+        <Path Data="M63,54 L77,36 L91,54Z M63,60 H91 V64 H63Z" Fill="#72F1CD"/>
+        <Ellipse Width="5" Height="5" Canvas.Left="55" Canvas.Top="77" Fill="#93F4D2"/>
+        <Path Data="M130,17 V31 M123,24 H137 M20,73 V83 M15,78 H25" Stroke="#40BDA5" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       </Canvas>
+      </Viewbox>
+      <TextBlock x:Name="BlankTitle" Text="接入移动硬盘或 U 盘" TextAlignment="Center" FontSize="19" FontWeight="SemiBold"/>
+      <TextBlock x:Name="BlankNote" Text="连接后会自动检测。也可以按 F5 刷新。" FontSize="13" Foreground="#587587" TextAlignment="Center" Margin="0,11,0,0" LineHeight="22" TextWrapping="Wrap" MaxWidth="380"/>
+     </StackPanel>
+    </Border>
+    <Border x:Name="Panel" Background="White" CornerRadius="13" Padding="15,14" BorderThickness="1" BorderBrush="#DDE7EC">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <Border x:Name="Callout" Background="#EDF4FA" Padding="14,11" CornerRadius="9">
+       <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="29"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border x:Name="Dot" Width="19" Height="19" CornerRadius="10" Background="#396E92" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,1,0,0"><TextBlock x:Name="Symbol" FontFamily="Segoe UI" Foreground="White" FontWeight="Bold" Text="i" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <StackPanel Grid.Column="1">
+         <TextBlock x:Name="State" Text="正在检查" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+         <TextBlock x:Name="Note" Margin="0,4,0,0" Foreground="#415F6D" LineHeight="20" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="80"/>
+        </StackPanel>
+       </Grid>
+      </Border>
+      <ProgressBar x:Name="BusyBar" Grid.Row="1" Height="3" Margin="0,6,0,0" BorderThickness="0" Visibility="Collapsed" IsIndeterminate="True" Background="#D6EBE4" Foreground="#11836E"/>
+      <ScrollViewer Grid.Row="2" x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="3,6,0,0">
+       <StackPanel>
+        <StackPanel x:Name="Results"/>
+        <WrapPanel>
+         <Button x:Name="Recover" Content="恢复 Everything 服务" Visibility="Collapsed" Padding="9,3" Height="31" Margin="0,8,8,1"/>
+         <Button x:Name="Monitor" Content="资源监视器" Visibility="Collapsed" Padding="9,3" Height="31" Margin="0,8,0,1" ToolTip="在 CPU 页的“关联的句柄”中搜索盘符"/>
+        </WrapPanel>
+       </StackPanel>
+      </ScrollViewer>
+     </Grid>
+    </Border>
+   </Grid>
+   <StackPanel Grid.Row="3">
+    <Grid Margin="0,16,0,0" x:Name="Actions">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="1.25*"/></Grid.ColumnDefinitions>
+     <Button x:Name="Scan" Height="43" FontSize="14">
+      <StackPanel Orientation="Horizontal"><Path Stroke="#3D5969" StrokeThickness="1.7" Data="M12,6.5 A5.5,5.5 0 1 1 1,6.5 A5.5,5.5 0 0 1 12,6.5 M10.5,10.5 L15.5,15.5" Width="17" Height="17" VerticalAlignment="Center"/>
+      <TextBlock Text="查找占用" Margin="8,0,0,0"/></StackPanel>
+     </Button>
+     <Button x:Name="Wait" Grid.Column="2" Height="43" FontSize="14" Content="空闲后弹出" ToolTip="最多等待两分钟，连续空闲 8 秒后请求弹出。可随时停止等待。"/>
+     <Button x:Name="Eject" Grid.Column="4" Height="43" Background="#087966" BorderBrush="#087966" Foreground="White" Padding="4,7">
+      <StackPanel Orientation="Horizontal">
+       <Path Fill="White" Data="M0,9 L7.5,0 15,9 Z M0,12 L15,12 15,15 0,15 Z" VerticalAlignment="Center"/>
+       <TextBlock x:Name="EjectText" FontWeight="SemiBold" Text="安全弹出" Margin="8,0,0,0" FontSize="14"/>
+      </StackPanel>
+     </Button>
+     <Button x:Name="CancelWait" Grid.ColumnSpan="5" Content="停止等待" Visibility="Collapsed" Height="43"/>
+    </Grid>
+    <TextBlock x:Name="Foot" Text="只有看到“已安全弹出”后才可以拔线。" Foreground="#546F81" FontSize="12" HorizontalAlignment="Center" Margin="0,13,0,0"/>
+   </StackPanel>
+  </Grid>
+ </Grid>
+</Window>

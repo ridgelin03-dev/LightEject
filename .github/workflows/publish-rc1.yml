@@ -66,28 +66,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: |
-          轻退帮助你查看外接硬盘的读写活动、查找可能的占用程序，并向 Windows 请求安全移除。此版本为 **2.0 RC1 公开候选版**，界面为简体中文。
+            轻退帮助你查看外接硬盘的读写活动、查找可能的占用程序，并向 Windows 请求安全移除。此版本为 **2.0 RC1 公开候选版**，界面为简体中文。
 
-          ## 下载 Windows x64 版
+            ## 下载 Windows x64 版
 
-          | 文件 | 适合的使用方式 |
-          | --- | --- |
-          | [安装版 MSI](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/LightEject-2.0.0-rc.1-Setup-x64.msi) | 日常使用。双击安装，之后在开始菜单搜索「轻退」。 |
-          | [免安装版 EXE](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/LightEject-2.0.0-rc.1-Portable-x64.exe) | 直接运行。请先保存到电脑内置盘，避免工具自身占用移动硬盘。 |
+            | 文件 | 适合的使用方式 |
+            | --- | --- |
+            | [安装版 MSI](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/LightEject-2.0.0-rc.1-Setup-x64.msi) | 日常使用。双击安装，之后在开始菜单搜索「轻退」。 |
+            | [免安装版 EXE](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/LightEject-2.0.0-rc.1-Portable-x64.exe) | 直接运行。请先保存到电脑内置盘，避免工具自身占用移动硬盘。 |
 
-          两者任选其一，使用同一份程序。适用于 Windows 10／11 x64，需 .NET Framework 4.8。曾安装早期测试版的用户请先退出应用并卸载旧版。
+            两者任选其一，使用同一份程序。适用于 Windows 10／11 x64，需 .NET Framework 4.8。曾安装早期测试版的用户请先退出应用并卸载旧版。
 
-          ## 使用提醒
+            ## 使用提醒
 
-          1. 核对硬盘型号、盘符和容量。操作会移除整块物理硬盘的所有分区。
-          2. 保存工作并等复制、备份或同步完成。设备被占用时，可以查看程序列表，按提示关闭相关文件或等待空闲。
-          3. **只有在显示「已安全弹出，可以拔线」后才断开连接。** 扫描结果可能不完整，读写速度为零也不能作为拔线依据。系统或驱动拒绝移除时请保持连接。
+            1. 核对硬盘型号、盘符和容量。操作会移除整块物理硬盘的所有分区。
+            2. 保存工作并等复制、备份或同步完成。设备被占用时，可以查看程序列表，按提示关闭相关文件或等待空闲。
+            3. **只有在显示「已安全弹出，可以拔线」后才断开连接。** 扫描结果可能不完整，读写速度为零也不能作为拔线依据。系统或驱动拒绝移除时请保持连接。
 
-          这是未做发布者代码签名的候选版本。Windows 可能提示未知发布者。请核对文件来源和 [SHA-256 校验值](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/SHA256SUMS.txt)，遵守设备安全策略。模拟测试不代表所有硬件都已验证。
+            这是未做发布者代码签名的候选版本。Windows 可能提示未知发布者。请核对文件来源和 [SHA-256 校验值](https://github.com/ridgelin03-dev/LightEject/releases/download/v2.0.0-rc.1/SHA256SUMS.txt)，遵守设备安全策略。模拟测试不代表所有硬件都已验证。
 
-          [本版对应源码](https://github.com/ridgelin03-dev/LightEject/tree/v2.0.0-rc.1) · [GPL-3.0-only](https://github.com/ridgelin03-dev/LightEject/blob/v2.0.0-rc.1/LICENSE) · [反馈问题](https://github.com/ridgelin03-dev/LightEject/issues)
+            [本版对应源码](https://github.com/ridgelin03-dev/LightEject/tree/v2.0.0-rc.1) · [GPL-3.0-only](https://github.com/ridgelin03-dev/LightEject/blob/v2.0.0-rc.1/LICENSE) · [反馈问题](https://github.com/ridgelin03-dev/LightEject/issues)
 
-          反馈时请隐去用户名、序列号及个人文件路径。
+            反馈时请隐去用户名、序列号及个人文件路径。
         run: |
           $ErrorActionPreference = 'Stop'
           $api = 'https://api.github.com/repos/ridgelin03-dev/LightEject'
